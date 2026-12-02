@@ -6924,7 +6924,7 @@ VIDA_L.push({ bloque:'vb', titulo:'Las ondas se suman', resumen:'Interferencia, 
   <aside class="curioso"><span class="eyebrow">Dato curioso</span><p>La idea de los audífonos con cancelación de ruido tiene casi cien años. En 1934, el físico alemán Paul Lueg patentó un aparato que captaba un sonido con un micrófono y emitía su copia invertida para borrarlo. La electrónica de su época no daba para hacerlo bien; hubo que esperar a los chips rápidos de las últimas décadas para llevarlo a los oídos de todo el mundo.</p></aside>
   <ul>
     <li>Si las dos ondas llegan <b>en fase</b> (cresta con cresta), se refuerzan: <b>interferencia constructiva</b>.</li>
-    <li>Si llegan <b>desfasadas</b> (cresta con valle), se cancelan: <b>interferencia destructiva</b>. Los audífonos con cancelación de ruido graban el ruido y emiten su copia invertida, a propósito.</li>
+    <li>Si llegan <b>desfasadas</b> (cresta con valle), se cancelan: <b>interferencia destructiva</b>. Los audífonos con cancelación de ruido graban el ruido y emiten su copia invertida, a propósito. Al final del tomo hay una lección entera sobre ellos.</li>
   </ul>
   ${simbolos('suma de ondas',[
     ['φ','fi','El desfase: cuánto va corrida una onda respecto a la otra, medido como ángulo.','φ = 180°: cresta contra valle'],
@@ -7998,6 +7998,98 @@ VIDA_L.push({ bloque:'ve', titulo:'Murciélagos, aves y un mismo lenguaje', resu
     ejercicios(V$(r,'#ex'), this.practica);
   }});
 
+/* ---------- 20 · audífonos con cancelación de ruido ---------- */
+VIDA_L.push({ bloque:'vf', titulo:'Audífonos que fabrican silencio', resumen:'Cómo funcionan los audífonos con cancelación de ruido, por qué borran el motor del bus pero no las voces, y dónde fallan.',
+  html:`
+  <p>Unos audífonos con cancelación de ruido no tapan el ruido: le <b>suman</b> sonido. Un micrófono escucha el ruido de afuera, un chip calcula su copia invertida (cada cresta convertida en valle) y el parlante la emite justo a tiempo. Ruido más antirruido da casi cero: es la interferencia destructiva de la lección «Las ondas se suman», hecha a propósito miles de veces por segundo.</p>
+  <aside class="curioso"><span class="eyebrow">Dato curioso</span><p>En 1978, el ingeniero Amar Bose volvía en avión de Europa a Estados Unidos, se puso los audífonos de la aerolínea y no oía la música por el ruido de los motores. Ahí mismo, en el avión, empezó a hacer cuentas para borrar el ruido con su copia invertida. Diez años de trabajo después, en 1989, salieron unos audífonos para pilotos. Y en 1986 unos prototipos viajaron en el Voyager, el primer avión que dio la vuelta al mundo sin parar ni recargar combustible: nueve días con un motor rugiendo junto a la cabeza.</p></aside>
+  <h2>Dos maneras de bajar el ruido</h2>
+  <ul>
+    <li><b>Pasiva</b>: las almohadillas y la forma del audífono sellan el oído. Funcionan muy bien con los agudos, como las voces o el tintineo de los platos, porque las ondas cortas se absorben y rebotan fácil. Con los graves, las ondas largas atraviesan casi todo.</li>
+    <li><b>Activa</b>: el micrófono, el chip y el parlante fabrican el antirruido. Funciona muy bien con los graves constantes, como el motor de un bus o de un avión, y cada vez peor hacia los agudos.</li>
+  </ul>
+  <p>Juntas se complementan: la pasiva se encarga de los agudos y la activa de los graves.</p>
+  <div class="lab"><span class="eyebrow">Laboratorio · ruido, antirruido y silencio</span>
+    <p class="small" style="margin-top:0">El ruido es el de un motor (graves) con una voz encima (agudos). Enciende la cancelación y cambia el retraso del chip: el tiempo que tarda en calcular y emitir el antirruido.</p>
+    <canvas id="ncv" aria-label="Ruido, antirruido y su suma"></canvas>
+    <div class="sliders" style="margin-top:.8rem">
+      <label class="f"><span>Retraso del chip τ: <b id="ntv"></b></span><input type="range" id="nt" min="0" max="400" step="5" value="40"></label>
+      <label class="f"><span>Frecuencia del motor: <b id="nfv"></b></span><input type="range" id="nf" min="40" max="400" step="5" value="90"></label>
+    </div>
+    <div class="row" style="margin-top:.6rem"><button class="btn" id="non" aria-pressed="true">Cancelación encendida</button><button class="btn primary" id="np1">▶ Escuchar sin cancelación</button><button class="btn primary" id="np2">▶ Escuchar con cancelación</button></div>${AVISO_AUDIO}
+    <div class="readout" id="no2"></div>
+  </div>
+  <h2>¿Por qué no borra las voces?</h2>
+  <p>Todo está en el retraso. El chip necesita unas decenas de microsegundos para escuchar, calcular y emitir. Durante ese tiempo la onda sigue avanzando, así que el antirruido llega un poquito corrido: con un desfase φ. Para un grave, de ciclo largo, unos microsegundos son una fracción diminuta del ciclo y la cancelación es casi perfecta. Para un agudo, de ciclo corto, el mismo retraso es una buena parte del ciclo: el antirruido ya no cae sobre el valle y deja pasar mucho ruido. Si el desfase llega a un tercio de ciclo, ¡el antirruido empieza a sumar en vez de restar! Por eso los audífonos apagan la parte activa en los agudos y se los dejan a las almohadillas.</p>
+  ${fx('φ = 2π · <i>f</i> · τ &nbsp;&nbsp;·&nbsp;&nbsp; lo que queda = 2 · sen(φ/2)','desfase por el retraso, y amplitud del ruido que sobrevive (1 = sin cancelar)')}
+  ${simbolos('cancelación de ruido',[
+    ['τ','tau','El retraso: cuánto tarda el chip en producir el antirruido.','τ = 40 µs'],
+    ['−<i>x</i>(<i>t</i>)','menos equis de te','La señal invertida: lo que subía ahora baja. Es el antirruido.','cresta ↔ valle'],
+    ['φ = 2π <i>f</i> τ','fi es igual a dos pi efe tau','El desfase que causa el retraso, en radianes: crece con la frecuencia.','100 Hz, 40 µs ⇒ φ ≈ 0,025'],
+    ['2 sen(φ/2)','dos por el seno de fi medios','Cuánto ruido queda tras la resta (1 sería no haber cancelado).','φ pequeño ⇒ casi 0'],
+    ['dB de atenuación','decibeles de atenuación','Cuánto bajó el nivel. −20 dB es una centésima parte de la intensidad.','motor: −30 dB']])}
+  <div class="lab"><span class="eyebrow">Laboratorio · ¿qué frecuencias borra?</span>
+    <p class="small" style="margin-top:0">La curva verde es la parte activa, la naranja la pasiva y la azul el total. Más abajo, más silencio.</p>
+    <canvas id="acv4" aria-label="Atenuación contra frecuencia: activa, pasiva y total"></canvas>
+    <div class="sliders" style="margin-top:.8rem">
+      <label class="f"><span>Retraso del chip τ: <b id="atv2"></b></span><input type="range" id="at2" min="5" max="200" step="5" value="40"></label>
+      <label class="f"><span>Error en la amplitud del antirruido: <b id="aev"></b></span><input type="range" id="ae" min="0" max="30" step="1" value="5"></label>
+      <label class="f"><span>Qué tan bien sellan las almohadillas: <b id="apv"></b></span><input type="range" id="ap" min="0" max="2" step="0.1" value="1"></label>
+    </div>
+    <div class="readout" id="ao4"></div>
+  </div>
+  <h2>Micrófonos por fuera, por dentro y modo transparencia</h2>
+  <ul>
+    <li><b>Micrófono por fuera</b> (en inglés, <i>feedforward</i>): oye el ruido antes de que llegue al oído y le da tiempo al chip. Pero no sabe cómo suena de verdad adentro.</li>
+    <li><b>Micrófono por dentro</b> (<i>feedback</i>): oye lo que llega al oído y corrige lo que sobró. Es más preciso, pero llega tarde para los agudos.</li>
+    <li>Los mejores audífonos usan los dos: es la cancelación <b>híbrida</b>.</li>
+    <li>El <b>modo transparencia</b> hace lo contrario: usa los micrófonos de afuera para dejarte oír el ambiente, por ejemplo cuando alguien te habla o anuncian tu parada.</li>
+  </ul>
+  <div class="warn"><b>Un detalle curioso.</b> Algunas personas sienten una especie de presión en los oídos al encender la cancelación, como al bajar de una montaña, aunque la presión del aire no cambió. Se cree que el cerebro interpreta así la falta repentina de graves. Y un cuidado: con menos ruido de fondo, no hace falta subir tanto el volumen. Es una de las mejores maneras de proteger el oído en un bus o un avión.</div>
+  <div class="key"><b>Para guardar.</b> La cancelación activa suma la copia invertida del ruido: superposición e interferencia destructiva. Funciona mejor con graves constantes, porque el retraso del chip es una fracción pequeña de su ciclo. Los agudos se los dejan a las almohadillas. Por eso, en un viaje largo, el motor desaparece pero todavía oyes a quien te habla.</div>
+  <h2>Practica</h2><div id="ex"></div>`,
+  practica:[
+    {q:'En un bus, ¿qué cancelan mejor los audífonos activos?', opts:[{t:'El zumbido grave del motor',ok:true,por:'Es grave y constante: el retraso del chip es una fracción mínima de su ciclo.'},{t:'La voz de la persona de al lado',ok:false,por:'La voz tiene mucho agudo y cambia todo el tiempo; esa la atenúan sobre todo las almohadillas.'}]},
+    {q:'Con un retraso τ = 50 µs (0,00005 s), ¿qué fracción de ciclo va corrido el antirruido para un tono de 1.000 Hz? (fracción = f × τ)', resp:0.05, tol:0.002, pista:'1000 × 0,00005.', explica:'0,05: un vigésimo de ciclo, unos 18°. Para un motor de 100 Hz sería diez veces menos.'},
+    {q:'¿Qué es el antirruido?', opts:[{t:'La misma onda del ruido, invertida',ok:true,por:'Cada cresta se vuelve valle. Sumadas, se cancelan.'},{t:'Un sonido muy fuerte que tapa el ruido',ok:false,por:'Eso sería enmascaramiento, y subiría la dosis de ruido. El antirruido resta.'},{t:'Ruido blanco',ok:false,por:'El ruido blanco tapa, no borra.'}]},
+    {q:'Si el antirruido llega con medio ciclo de retraso (180°), ¿qué pasa?', opts:[{t:'Queda en fase con el ruido y lo duplica',ok:true,por:'Invertir y además correr medio ciclo es volver a la onda original: interferencia constructiva.'},{t:'Lo cancela todavía mejor',ok:false,por:'Al revés: por eso la parte activa se apaga en los agudos.'}]}],
+  init(r){
+    const nv=V$(r,'#ncv'), nt=V$(r,'#nt'), nf=V$(r,'#nf'), no=V$(r,'#no2'), bon=V$(r,'#non'); let on=true;
+    const resto=(f,tau)=>2*Math.sin(Math.PI*f*tau);
+    const dib=t=>{ const tau=+nt.value*1e-6, f=+nf.value; V$(r,'#ntv').textContent=nt.value+' µs'; V$(r,'#nfv').textContent=f+' Hz';
+      const {c,W,H}=lienzo(nv,260), L=96, R=W-10, ms=40, rows=[50,130,215], sc=26;
+      const ruido=s=>Math.sin(2*Math.PI*f*s)+0.5*Math.sin(2*Math.PI*2*f*s+1)+0.18*Math.sin(2*Math.PI*1500*s)*(0.6+0.4*Math.sin(2*Math.PI*7*s));
+      const p1=[],p2=[],p3=[], t0=t*0.02;
+      for(let i=0;i<=600;i++){ const s=t0+i/600*ms/1000, x=L+(R-L)*i/600, n=ruido(s), a=on?-ruido(s-tau):0; p1.push([x,rows[0]-n*sc*0.6]); p2.push([x,rows[1]-a*sc*0.6]); p3.push([x,rows[2]-(n+a)*sc*0.6]); }
+      [[p1,'ruido',css('--bad')],[p2,'antirruido',css('--accent')],[p3,'lo que oyes',css('--ink')]].forEach(([p,n,col],i)=>{ linea(c,[[L,rows[i]],[R,rows[i]]],css('--line'),1); linea(c,p,col,i===2?2.6:1.8); texto(c,n,4,rows[i]+4,col); });
+      texto(c,ms+' ms',R,H-4,css('--muted'),'right');
+      const rm=resto(f,tau), rv=resto(1500,tau), dbm=on?20*Math.log10(Math.max(rm,1e-4)):0, dbv=on?20*Math.log10(Math.max(rv,1e-4)):0;
+      no.innerHTML=on?`Motor (${f} Hz): queda ${pct(Math.min(rm,2)/1)} de la amplitud ⇒ <b>${fmt(dbm,0)} dB</b><br>Voz (≈ 1.500 Hz): queda ${pct(Math.min(rv,2))} ⇒ <b>${dbv>0?'+':''}${fmt(dbv,0)} dB</b>${dbv>0?' ¡la cancelación la empeoraría!':''}<br><span class="small">Lo que se ve en la fila de abajo es casi solo la voz: el motor desapareció.</span>`:'Cancelación apagada: oyes el ruido completo.'; };
+    const b=bucle(nv,dib); nt.oninput=nf.oninput=()=>b.pintar(); bon.onclick=()=>{ on=!on; bon.setAttribute('aria-pressed',on); bon.textContent=on?'Cancelación encendida':'Cancelación apagada'; b.pintar(); };
+    const sonar=con=>{ const a=actx(); if(!a){ sinAudio(no); return; } const f=+nf.value, tau=+nt.value*1e-6, t0=a.currentTime+0.03, dur=2.5, g=a.createGain();
+      g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(0.16,t0+0.1); g.gain.setValueAtTime(0.16,t0+dur-0.2); g.gain.linearRampToValueAtTime(0,t0+dur); g.connect(a.destination);
+      const k=ff=>con?Math.min(1,resto(ff,tau)):1;
+      [[f,1],[2*f,0.5],[3*f,0.25]].forEach(([ff,am])=>{ const o=a.createOscillator(), gg=a.createGain(); o.type='sawtooth'; o.frequency.value=ff; gg.gain.value=am*0.5*k(ff); const lp=a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=ff*2; o.connect(lp); lp.connect(gg); gg.connect(g); o.start(t0); o.stop(t0+dur+0.05); });
+      const v=a.createOscillator(), vg=a.createGain(), m=a.createOscillator(), mg=a.createGain(); v.frequency.value=1500; vg.gain.value=0.05; m.frequency.value=6; mg.gain.value=0.04; m.connect(mg); mg.connect(vg.gain); v.connect(vg); vg.connect(g); v.start(t0); m.start(t0); v.stop(t0+dur+0.05); m.stop(t0+dur+0.05); };
+    V$(r,'#np1').onclick=()=>sonar(false); V$(r,'#np2').onclick=()=>sonar(true);
+    const av=V$(r,'#acv4'), at=V$(r,'#at2'), ae=V$(r,'#ae'), ap=V$(r,'#ap'), ao=V$(r,'#ao4');
+    const dibA=()=>{ const tau=+at.value*1e-6, e=+ae.value/100, ps=+ap.value; V$(r,'#atv2').textContent=at.value+' µs'; V$(r,'#aev').textContent=ae.value+' %'; V$(r,'#apv').textContent=ps<0.5?'mal':ps<1.4?'normal':'muy bien';
+      const act=f=>{ const ph=2*Math.PI*f*tau, re=1-(1-e)*Math.cos(ph), im=(1-e)*Math.sin(ph), m=Math.hypot(re,im); return Math.min(0,20*Math.log10(Math.max(m,1e-4))); };
+      const pas=f=>-ps*(3+17*Math.min(1,Math.max(0,Math.log10(f/100)/Math.log10(40))));
+      const {c,W,H}=lienzo(av,240), L=46, R=W-10, T=12, B=H-30, X=f=>L+(R-L)*Math.log10(f/20)/3, Y=d=>T+(B-T)*(-d)/60;
+      for(let d=0;d>=-60;d-=10){ linea(c,[[L,Y(d)],[R,Y(d)]],css('--line'),1); texto(c,d+' dB',L-4,Y(d)+4,css('--muted'),'right'); }
+      [20,50,100,200,500,1000,2000,5000,20000].forEach(f=>texto(c,f>=1000?f/1000+'k':f+'',X(f),B+16,css('--muted'),'center')); texto(c,'Hz',R,B+28,css('--muted'),'right');
+      c.fillStyle=css('--warm-soft'); c.fillRect(X(50),T,X(300)-X(50),B-T); texto(c,'motores',X(120),T+12,css('--warm'),'center');
+      c.fillStyle=css('--accent-soft'); c.fillRect(X(800),T,X(4000)-X(800),B-T); texto(c,'voces',X(1800),T+12,css('--accent'),'center');
+      const cur=fn=>{ const p=[]; for(let i=0;i<=300;i++){ const f=20*Math.pow(1000,i/300); p.push([X(f),Y(Math.max(-60,fn(f)))]); } return p; };
+      linea(c,cur(act),css('--good'),2); linea(c,cur(pas),css('--warm'),2); linea(c,cur(f=>act(f)+pas(f)),css('--accent'),3);
+      const lim=[...Array(300)].map((_,i)=>20*Math.pow(1000,i/300)).find(f=>act(f)>-10)||20000;
+      ao.innerHTML=`La parte activa quita más de 10 dB hasta unos <b>${hz(lim)}</b>.<br>Motor de 100 Hz: <b>${fmt(act(100)+pas(100),0)} dB</b> en total · voz de 1.500 Hz: <b>${fmt(act(1500)+pas(1500),0)} dB</b>.<br><span class="small">Un modelo de juguete: en los audífonos reales la parte activa se apaga en los agudos para no empeorarlos.</span>`; };
+    at.oninput=ae.oninput=ap.oninput=dibA; dibA();
+    this._redraw=()=>{ b.pintar(); dibA(); };
+    ejercicios(V$(r,'#ex'), this.practica);
+  }});
+
 /* ---------- glosario del tomo (voz neutral) ---------- */
 GLOSARIO.push(
   ['Oscilación','Movimiento de ida y vuelta alrededor de una posición de equilibrio.','v-oscilar'],
@@ -8141,7 +8233,12 @@ GLOSARIO.push(
   ['Corpúsculos de Pacini','Sensores de la piel que responden sobre todo a vibraciones de unos 250 Hz.','v-vida'],
   ['Electroencefalograma (EEG)','Registro de la actividad eléctrica del cerebro a lo largo del tiempo.','v-vida'],
   ['Espectrograma','Gráfica que muestra qué frecuencias tiene un sonido en cada instante.','v-vida'],
-  ['Enmascaramiento','Cuando un sonido tapa a otro y lo vuelve difícil de oír.','v-vida']
+  ['Enmascaramiento','Cuando un sonido tapa a otro y lo vuelve difícil de oír.','v-vida'],
+  ['Antirruido','Copia invertida de un ruido que, sumada a él, lo cancela.','v-anc'],
+  ['Cancelación pasiva','Reducción del ruido por aislamiento físico, como las almohadillas de unos audífonos. Funciona mejor con los agudos.','v-anc'],
+  ['Retraso (latencia)','Tiempo que tarda un sistema en responder. En la cancelación de ruido, desfasa el antirruido, más en los agudos.','v-anc'],
+  ['Cancelación híbrida','Cancelación activa con micrófonos por fuera (feedforward) y por dentro (feedback) del audífono.','v-anc'],
+  ['Modo transparencia','Función de unos audífonos que usa sus micrófonos para dejar oír el ambiente.','v-anc']
 );
 
 /* ---------- fichas de las lecciones 6 a 19 ---------- */
@@ -8187,11 +8284,14 @@ Object.assign(META, {
     donde:'En los hospitales, en los laboratorios de biología, en la radio FM y en los microondas de la cocina.'},
   'v-vida':{corto:'Vida acústica', usa:['v-doppler','v-eco','v-equipos'], situacion:'Al atardecer, en el campo, salen los murciélagos a cazar mosquitos en plena oscuridad. No chocan con nada y no fallan casi ninguna presa. Están gritando todo el tiempo, solo que tú no los oyes.',
     palabras:['¿Qué tienen en común un murciélago y un ecógrafo?','Los dos mandan ondas y escuchan los ecos para saber dónde están las cosas, y los dos usan una longitud de onda menor que lo que quieren encontrar.'],
-    donde:'En la biología de los animales, en la contaminación por ruido de las ciudades, en el sonar y en todos los exámenes de este tomo.'}
+    donde:'En la biología de los animales, en la contaminación por ruido de las ciudades, en el sonar y en todos los exámenes de este tomo.'},
+  'v-anc':{corto:'Cancelación de ruido', usa:['v-suma','v-sonido','v-ruido'], situacion:'Te subes a un bus para un viaje de ocho horas. Te pones unos audífonos, tocas un botón y el rugido del motor desaparece como si alguien hubiera cerrado una puerta. Pero si alguien te habla, todavía lo oyes.',
+    palabras:['¿Cómo puede un audífono quitar el ruido agregando más sonido?','Emite la copia invertida del ruido. Donde el ruido tiene una cresta, el antirruido tiene un valle, y al sumarse se cancelan. Funciona mejor con los graves porque el pequeño retraso del chip casi no los desfasa.'],
+    donde:'En audífonos y diademas de pilotos, en cabinas de carros y aviones, en incubadoras de bebés y en los micrófonos de las videollamadas que limpian el ruido de fondo.'}
 });
 
 /* ---------- el tomo ---------- */
-const VIDA_CLAVES=['v-oscilar','v-ritmo','v-resonancia','v-onda','v-vlf','v-frontera','v-suma','v-sonido','v-oido','v-ruido','v-voz','v-eco','v-gel','v-doppler','v-marcapasos','v-ecg','v-pulso','v-equipos','v-vida'];
+const VIDA_CLAVES=['v-oscilar','v-ritmo','v-resonancia','v-onda','v-vlf','v-frontera','v-suma','v-sonido','v-oido','v-ruido','v-voz','v-eco','v-gel','v-doppler','v-marcapasos','v-ecg','v-pulso','v-equipos','v-vida','v-anc'];
 const vida = {
   id:'vida', titulo:'La física de la vida', simbolo:'∿', color:'--bad', previo:'matematicas',
   intro:'Oscilaciones y ondas, del oído al corazón: cómo oímos y hablamos, cómo se ve el interior del cuerpo con ecos, qué dibuja un electrocardiograma y qué onda usa cada equipo del hospital. Basado en las clases que di en la Universidad Nacional, reescritas para ti.',
@@ -8200,7 +8300,8 @@ const vida = {
     {id:'vb', titulo:'Fronteras y sonido', nota:'Qué le pasa a una onda al chocar, cómo se suman las ondas y qué es físicamente un sonido.'},
     {id:'vc', titulo:'Oír y hablar', nota:'El oído como máquina de ondas, cómo cuidarlo y cómo la boca fabrica las vocales.'},
     {id:'vd', titulo:'Ver con sonido', nota:'La física de la ecografía: ecos, el gel y el efecto Doppler.'},
-    {id:'ve', titulo:'El corazón y los equipos', nota:'El corazón como oscilador eléctrico, el electrocardiograma, el pulso y los equipos que usan ondas.'}],
+    {id:'ve', titulo:'El corazón y los equipos', nota:'El corazón como oscilador eléctrico, el electrocardiograma, el pulso y los equipos que usan ondas.'},
+    {id:'vf', titulo:'Para el camino', nota:'Las ondas que llevas puestas: cómo unos audífonos fabrican silencio.'}],
   lecciones: VIDA_L
 };
 
